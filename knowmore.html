@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Know More - Krishna Karthik Penmetsa</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #000;
+      color: white;
+      text-align: center;
+      overflow-x: hidden;
+    }
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      background: linear-gradient(90deg, #333, #000);
+      padding: 15px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .navbar button {
+      padding: 10px 20px;
+      background: transparent;
+      border: 2px solid white;
+      border-radius: 8px;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .navbar button:hover {
+      background: white;
+      color: #000;
+    }
+
+    section {
+      padding: 60px 20px;
+      display: none;
+      min-height: 100vh;
+    }
+
+    section.active {
+      display: block;
+    }
+
+    /* Hobbies Section with stars */
+    .hobbies-section {
+      position: relative;
+      padding: 0px 20px;
+      color: white;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    #stars {
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+    }
+
+    .hobbies-container {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 25px;
+      position: relative;
+      z-index: 1;
+      margin-top: 40px;
+    }
+
+    /* Card Style */
+    .hobby-card {
+      background: rgba(20, 20, 20, 0.85);
+      border-radius: 15px;
+      overflow: hidden;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .hobby-card:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 8px 25px rgba(0,0,0,0.7);
+    }
+
+    .hobby-img {
+      width: 100%;
+      height: 200px;
+      object-fit: cover;
+    }
+
+    .hobby-text {
+      padding: 20px;
+    }
+
+    .hobby-text h3 {
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+      color: #4db8ff;
+    }
+
+    .hobby-text p {
+      font-size: 1rem;
+      color: #ddd;
+    }
+
+    /* Works Section */
+    .video-container {
+      max-width: 1200px;
+      margin: auto;
+    }
+
+    video {
+      width: 100%;
+      height: auto;
+      border-radius: 12px;
+      display: none;
+    }
+
+    .video-controls {
+      margin-top: 20px;
+    }
+
+    .video-controls button {
+      margin: 0 10px;
+      padding: 10px 20px;
+      border: 2px solid white;
+      border-radius: 8px;
+      background: transparent;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .video-controls button:hover {
+      background: white;
+      color: #000;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <div class="navbar">
+    <button onclick="goBack()">Go Back</button>
+    <button onclick="showSection('hobbies')">Hobbies</button>
+    <button onclick="showSection('works')">Works</button>
+  </div>
+
+  <!-- Hobbies Section -->
+  <section id="hobbies" class="active hobbies-section">
+    <h2>My Hobbies</h2>
+    <div class="hobbies-container">
+      <div class="hobby-card">
+        <img src="me.jpg" alt="Me" class="hobby-img" />
+        <div class="hobby-text">
+          <h3>Creative Work</h3>
+          <p>Direction, Filmmaking, Photography</p>
+        </div>
+      </div>
+
+      <div class="hobby-card">
+        <img src="sports.jpg" alt="Sports" class="hobby-img" />
+        <div class="hobby-text">
+          <h3>Sports</h3>
+          <p>Swimming, Badminton</p>
+        </div>
+      </div>
+
+      <div class="hobby-card">
+        <img src="racing.jpg" alt="Racing" class="hobby-img" />
+        <div class="hobby-text">
+          <h3>Motorsport Passion</h3>
+          <p>Formula 1, Le Mans, MotoGP, GT Racing</p>
+        </div>
+      </div>
+    </div>
+    <canvas id="stars"></canvas>
+  </section>
+
+  <!-- Works Section -->
+  <section id="works">
+    <h2>My Works</h2>
+    <div class="video-container">
+      <video id="video1">
+        <source src="video1.mp4" type="video/mp4" />
+        Your browser does not support the video tag.
+      </video>
+      <video id="video2">
+        <source src="video2.mp4" type="video/mp4" />
+        Your browser does not support the video tag.
+      </video>
+    </div>
+    <div class="video-controls">
+      <button onclick="playVideo(1)">1</button>
+      <button onclick="playVideo(2)">2</button>
+    </div>
+  </section>
+
+  <script>
+    // Go Back button
+    function goBack() {
+      window.location.href = "/"; 
+    }
+
+    // Section toggle
+    function showSection(section) {
+      document.querySelectorAll("section").forEach((sec) => sec.classList.remove("active"));
+      document.getElementById(section).classList.add("active");
+
+      if (section === "works") {
+        startLoop();
+      }
+    }
+
+    const video1 = document.getElementById("video1");
+    const video2 = document.getElementById("video2");
+    let currentVideo = 1; 
+    let loopInterval = null;
+    let manualLock = false;
+
+    function startLoop() {
+      manualLock = false;
+      playCurrent();
+    }
+
+    function playCurrent() {
+      stopVideos();
+
+      const video = currentVideo === 1 ? video1 : video2;
+      video.style.display = "block";
+      video.currentTime = 0;
+      video.play();
+
+      video.onended = () => {
+        if (!manualLock) {
+          setTimeout(() => {
+            video.currentTime = 0;
+            video.play();
+          }, 3000);
+        }
+      };
+    }
+
+    function playVideo(num) {
+      manualLock = true;
+      currentVideo = num;
+      playCurrent();
+    }
+
+    function stopVideos() {
+      [video1, video2].forEach((v) => {
+        v.pause();
+        v.style.display = "none";
+      });
+    }
+
+    // Starfield background
+    const canvas = document.getElementById("stars");
+    const ctx = canvas.getContext("2d");
+    let stars = [];
+    let w, h;
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+      stars = [];
+      for (let i = 0; i < 150; i++) {
+        stars.push({
+          x: Math.random() * w,
+          y: Math.random() * h,
+          radius: Math.random() * 1.5,
+          speed: 0.3 + Math.random() * 0.7,
+        });
+      }
+    }
+
+    function animate() {
+      ctx.fillStyle = "#000";
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.fillStyle = "white";
+      stars.forEach((star) => {
+        ctx.beginPath();
+        ctx.arc(star.x, star.y, star.radius, 0, Math.PI * 2);
+        ctx.fill();
+        star.y -= star.speed;
+        if (star.y < 0) {
+          star.y = h;
+          star.x = Math.random() * w;
+        }
+      });
+
+      requestAnimationFrame(animate);
+    }
+
+    resize();
+    animate();
+    window.addEventListener("resize", resize);
+  </script>
+</body>
+</html>
